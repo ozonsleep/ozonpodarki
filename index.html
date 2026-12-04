@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Что подарить</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Идея: бирки на подарках. Белый снег, красная лента, ель. Сверху выбор, ниже сетка бирок. */
+:root{
+  --bg:#f1f5f7; --card:#ffffff; --ink:#13232d; --muted:#586a76; --line:#d6dfe4;
+  --red:#d3262d; --red-ink:#ffffff; --pine:#1d4a3c;
+  --font-display:"Unbounded","Arial Black",sans-serif; --font-body:"Onest","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1a21; --card:#16262f; --ink:#e8eef1; --muted:#9db0ba; --line:#2a3d48;
+  --red:#ef4a50; --red-ink:#1a0709; --pine:#7cc4aa; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1a21; --card:#16262f; --ink:#e8eef1; --muted:#9db0ba; --line:#2a3d48;
+  --red:#ef4a50; --red-ink:#1a0709; --pine:#7cc4aa; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-body)}
+h1,h2{text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<style>
+.top{max-width:1040px;margin:0 auto;padding:40px 20px 8px}
+.top .kicker{font:600 13px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--pine);margin:0 0 14px}
+.top h1{font:700 clamp(30px,6vw,52px)/1.08 var(--font-display);margin:0 0 14px;letter-spacing:-.02em}
+.top h1 span{color:var(--red)}
+.top p{margin:0;max-width:56ch;color:var(--muted);font-size:18px}
+</style>
+<p class="kicker">Новогодний подбор</p>
+<h1>Подарок за <span>десять секунд</span></h1>
+<p>Выберите, кому дарите и сколько готовы потратить. Ниже появятся идеи, которые можно сразу посмотреть на Ozon.</p>
+</header>
+
+<main>
+<section class="picker" aria-label="Параметры подбора">
+<style>
+.picker{max-width:1040px;margin:0 auto;padding:20px;display:grid;gap:22px}
+.picker fieldset{border:0;margin:0;padding:0;min-width:0}
+.picker legend{font:600 14px/1.2 var(--font-body);color:var(--muted);margin:0 0 10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-block}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.chip span{display:block;padding:10px 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:500;transition:background .15s,border-color .15s,color .15s}
+.chip input:hover + span{border-color:var(--pine)}
+.chip input:checked + span{background:var(--pine);border-color:var(--pine);color:var(--bg)}
+.chip input:focus-visible + span{outline:3px solid var(--red);outline-offset:3px}
+</style>
+<fieldset>
+<legend>1. Кому дарим</legend>
+<div class="chips" id="who"></div>
+</fieldset>
+<fieldset>
+<legend>2. Бюджет</legend>
+<div class="chips" id="budget"></div>
+</fieldset>
+</section>
+
+<section class="results" aria-live="polite">
+<style>
+.results{max-width:1040px;margin:0 auto;padding:8px 20px 40px}
+.results .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:16px}
+.results h2{font:700 22px/1.2 var(--font-display);margin:0}
+.results .count{color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tag{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:6px 22px 22px 22px;padding:22px 18px 18px}
+.tag::before{content:"";position:absolute;top:12px;right:14px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line)}
+.tag .price{align-self:flex-start;font:600 14px/1 var(--font-body);font-variant-numeric:tabular-nums;background:var(--red);color:var(--red-ink);padding:6px 10px;border-radius:999px}
+.tag h3{font:600 18px/1.3 var(--font-body);margin:0;padding-right:18px}
+.tag p{margin:0;color:var(--muted);font-size:15px;flex:1}
+.tag .go{display:inline-block;text-align:center;text-decoration:none;font-weight:600;padding:11px 14px;border-radius:10px;border:1.5px solid var(--ink);transition:background .15s,color .15s}
+.tag .go:hover{background:var(--ink);color:var(--bg)}
+.empty{padding:28px;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted)}
+.note{margin:18px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+</style>
+<div class="head">
+<h2 id="title">Идеи для вас</h2>
+<span class="count" id="count"></span>
+</div>
+<div class="grid" id="grid"></div>
+<p class="note">Цены ориентировочные: актуальную стоимость и наличие смотрите на Ozon. Каждая кнопка открывает поиск по названию товара, выбор модели за вами.</p>
+</section>
+</main>
+
+<footer class="foot">
+<style>
+.foot{border-top:1.5px solid var(--line);padding:22px 20px 40px}
+.foot div{max-width:1040px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.55}
+</style>
+<div>
+<strong>Реклама.</strong> Ссылки на этом сайте партнёрские: если вы купите товар, владелец сайта может получить комиссию. Для вас цена не меняется.
+<span id="erid"></span>
+</div>
+</footer>
+
+<script>
+/* ===== НАСТРОЙКИ ВЛАДЕЛЬЦА САЙТА ===== */
+// 1. Вставьте параметры партнёрской программы Ozon (например "&partner=ВАШ_КОД"), если они даются в виде добавки к ссылке.
+//    Если программа выдаёт другой формат ссылок, замените тело функции buildLink() ниже.
+var AFFILIATE_SUFFIX = "";
+// 2. Если для рекламы нужен идентификатор (erid), впишите его сюда, он появится внизу страницы.
+var ERID = "";
+/* ===================================== */
+
+var WHO = [
+  ["m","Маме"],["d","Папе"],["g","Девушке или жене"],["b","Парню или мужу"],
+  ["w","Коллеге"],["k","Ребёнку"],["f","Другу"]
+];
+var BUDGET = [[500,"до 500 ₽"],[1000,"до 1 000 ₽"],[3000,"до 3 000 ₽"],[Infinity,"Любой"]];
+
+/* [название, ориентировочная цена, кому (буквы из WHO), короткий довод] */
+var ITEMS = [
+  ["Плед флисовый",700,"mgf","Тёплый и уместный почти всегда"],
+  ["Ароматическая свеча подарочная",450,"mgwf","Недорого, но выглядит как настоящий подарок"],
+  ["Подарочный набор чая",900,"mdwf","Подойдёт тем, кому трудно угадать вкус"],
+  ["Набор кремов для рук",600,"mgw","Беспроигрышный вариант для коллег"],
+  ["Массажёр для шеи",2500,"md","Для тех, кто много сидит"],
+  ["Увлажнитель воздуха",1500,"mgw","Зимой в квартире сухой воздух"],
+  ["Халат домашний махровый",1500,"mg","Практичный подарок на каждый день"],
+  ["Пазл 1000 деталей",700,"mdf","Вечер без телефона"],
+  ["Фоторамка",500,"md","Можно вложить свою фотографию"],
+  ["Термокружка",800,"dbwf","Нужна каждый день, особенно в мороз"],
+  ["Набор инструментов для дома",2000,"db","Для тех, кто любит чинить сам"],
+  ["Повербанк 10000 мАч",1500,"dbwf","Телефон садится у всех"],
+  ["Беспроводные наушники",2500,"gbfd","Универсальный подарок для молодых и не очень"],
+  ["Набор для ухода за бородой",1500,"db","Если подарить нечего, а борода есть"],
+  ["Фитнес-браслет",2500,"gbdm","Мотивация идти гулять каждый день"],
+  ["Игровая мышь",1500,"bfk","Для тех, кто играет по вечерам"],
+  ["Рюкзак городской",2000,"bk","Подойдёт и школьнику, и взрослому"],
+  ["Конструктор LEGO",2500,"k","Работает почти для любого возраста"],
+  ["Настольная игра для компании",1500,"kf","Новогодние вечера станут веселее"],
+  ["Набор для творчества",600,"k","Пока родители отдыхают"],
+  ["Мягкая игрушка",700,"kg","Простой и тёплый знак внимания"],
+  ["Ночник-проектор звёздного неба",1200,"kg","Эффектно и недорого"],
+  ["Гирлянда светодиодная",500,"mdgbwkf","Создаёт настроение за пять минут"],
+  ["Новогодние носки набор",400,"mdgbwkf","Маленький подарок, когда нужен хоть какой-то"],
+  ["Новогодний набор конфет",500,"mdwkf","Сладкое всегда к празднику"],
+  ["Ежедневник",500,"bwd","Хорошо смотрится на рабочем столе"],
+  ["Раскраска антистресс",400,"gmwk","Для спокойного вечера"],
+  ["Набор ёлочных игрушек",800,"mkw","Подойдёт всем, у кого дома ёлка"],
+  ["Электрическая зубная щётка",2000,"mdgb","Практичный подарок, который используют каждый день"],
+  ["Настольная лампа светодиодная",1800,"kwb","Для учёбы и работы"],
+  ["Мини-проектор",3500,"bfk","Кино дома на большой стене"],
+  ["Умная колонка с голосовым помощником",5000,"mdgbf","Музыка, погода и таймер голосом"],
+  ["Электронный подарочный сертификат Ozon",1000,"mdgbwkf","Пусть человек выберет сам, номинал любой"],
+  ["Кружка с принтом",500,"wfb","Недорогой и симпатичный вариант"],
+  ["Шоколадный набор подарочный",700,"gwm","Красивая упаковка и вкусный результат"],
+  ["Тапочки домашние тёплые",600,"mgk","Мелочь, которой всегда не хватает"],
+  ["Робот-пылесос",12000,"mdgb","Большой подарок на двоих"]
+];
+
+var state = {who:"m", budget:1000};
+
+function buildLink(name){
+  return "https://www.ozon.ru/search/?text=" + encodeURIComponent(name) + AFFILIATE_SUFFIX;
+}
+function money(n){ return n.toLocaleString("ru-RU") + " ₽"; }
+function ideas(n){
+  var a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return n + " идея";
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return n + " идеи";
+  return n + " идей";
+}
+function chips(root, name, list, current, onPick){
+  root.innerHTML = "";
+  list.forEach(function(pair){
+    var label = document.createElement("label"); label.className = "chip";
+    var input = document.createElement("input");
+    input.type = "radio"; input.name = name; input.value = String(pair[0]);
+    input.checked = String(pair[0]) === String(current);
+    input.addEventListener("change", function(){ onPick(pair[0]); });
+    var span = document.createElement("span"); span.textContent = pair[1];
+    label.appendChild(input); label.appendChild(span); root.appendChild(label);
+  });
+}
+function render(){
+  var found = ITEMS.filter(function(it){
+    return it[2].indexOf(state.who) !== -1 && it[1] <= state.budget;
+  }).sort(function(a,b){ return a[1] - b[1]; });
+
+  var whoName = WHO.filter(function(w){ return w[0] === state.who; })[0][1];
+  var budName = BUDGET.filter(function(x){ return x[0] === state.budget; })[0][1];
+  document.getElementById("title").textContent = whoName + ": " + budName.toLowerCase();
+  document.getElementById("count").textContent = found.length ? "Найдено: " + ideas(found.length) : "";
+
+  var grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  if (!found.length){
+    var e = document.createElement("div"); e.className = "empty";
+    e.textContent = "Под этот бюджет идей пока нет. Попробуйте увеличить сумму.";
+    grid.appendChild(e); return;
+  }
+  found.forEach(function(it){
+    var card = document.createElement("article"); card.className = "tag";
+    var price = document.createElement("span"); price.className = "price"; price.textContent = "≈ " + money(it[1]);
+    var h = document.createElement("h3"); h.textContent = it[0];
+    var p = document.createElement("p"); p.textContent = it[3];
+    var a = document.createElement("a"); a.className = "go"; a.textContent = "Смотреть на Ozon";
+    a.href = buildLink(it[0]); a.target = "_blank"; a.rel = "noopener sponsored";
+    card.appendChild(price); card.appendChild(h); card.appendChild(p); card.appendChild(a);
+    grid.appendChild(card);
+  });
+}
+
+chips(document.getElementById("who"), "who", WHO, state.who, function(v){ state.who = v; render(); });
+chips(document.getElementById("budget"), "budget", BUDGET, state.budget, function(v){ state.budget = v; render(); });
+if (ERID) document.getElementById("erid").textContent = "erid: " + ERID;
+render();
+</script>
+</body>
+</html>
